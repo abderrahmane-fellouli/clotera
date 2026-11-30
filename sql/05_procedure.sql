@@ -1,4 +1,6 @@
 -- Phase 3 : procedures de cloture et protections
+-- Executer 10_securite.sql AVANT (le compte definer doit exister).
+-- Apres chaque execution de ce fichier, relancer 11_droits.sql.
 -- Les DROP ci-dessous ne suppriment que du code, jamais des donnees.
 SET NAMES utf8mb4;
 USE clotera_db;
@@ -16,8 +18,9 @@ DROP TRIGGER IF EXISTS trg_type_delete;
 DELIMITER $$
 
 -- Traite UN compte. Ne fait ni COMMIT ni ROLLBACK : l'appelant decide.
-CREATE PROCEDURE sp_traiter_compte(IN p_cloture INT, IN p_compte INT,
+CREATE DEFINER = 'clotera_definer'@'localhost' PROCEDURE sp_traiter_compte(IN p_cloture INT, IN p_compte INT,
                                    IN p_debut DATE, IN p_fin DATE)
+SQL SECURITY DEFINER
 BEGIN
     DECLARE v_absent BOOLEAN DEFAULT FALSE;
     DECLARE v_type VARCHAR(20);
@@ -79,7 +82,8 @@ BEGIN
 END$$
 
 -- Cloture d'un mois. A appeler en dehors de toute transaction.
-CREATE PROCEDURE sp_cloture_mensuelle(IN p_periode DATE)
+CREATE DEFINER = 'clotera_definer'@'localhost' PROCEDURE sp_cloture_mensuelle(IN p_periode DATE)
+SQL SECURITY DEFINER
 BEGIN
     DECLARE v_fin DATE;
     DECLARE v_id INT DEFAULT NULL;
